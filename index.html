@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>کتاب‌خانه | فروشگاه دیجیتال</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#253a32;font:16px Tahoma,Arial,sans-serif;line-height:1.9}header{background:#173f35;color:white;padding:18px 6%;display:flex;gap:22px;align-items:center;flex-wrap:wrap}header a{color:white}a{color:#17634e;text-decoration:none}main{max-width:1100px;margin:auto;padding:28px 20px}.hero{background:#e2ebdf;border-radius:20px;padding:35px;margin-bottom:24px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}.card{background:white;border:1px solid #e1e4dc;border-radius:16px;padding:20px}.cover{height:170px;background:linear-gradient(135deg,#255847,#8a9e77);color:white;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:23px;border-radius:8px;box-shadow:inset -8px 0 #ffffff22}.btn,button{background:#17634e;color:white;border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer}input,select{font:inherit;padding:10px;border:1px solid #bbc9be;border-radius:8px;max-width:100%}form{margin:10px 0}.notice{background:#fff1d2;padding:12px;border-radius:8px}footer{text-align:center;padding:25px;color:#65756a}.cart-row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}.hidden{display:none}
+  </style>
+</head>
+<body>
+<header><strong>📚 کتاب‌خانه</strong><a href="#shop">فروشگاه</a><a href="#cart">سبد خرید (<span id="cartCount">0</span>)</a></header>
+<main>
+<section id="shop" class="hero"><h1>دنیای کتاب‌ها، نزدیک‌تر از همیشه</h1><p>کتاب مورد علاقه‌ات را پیدا کن.</p><form id="searchForm"><input id="query" placeholder="نام کتاب یا نویسنده"><select id="category"><option value="">همه دسته‌ها</option><option>داستان</option><option>ادبیات</option><option>روان‌شناسی</option><option>آموزشی</option></select><button type="submit">جست‌وجو</button></form></section>
+<div class="grid" id="books"></div>
+<section id="cart" class="card hidden"><h1>سبد خرید</h1><div id="cartItems"></div><h2 id="cartTotal"></h2><button id="checkout">ثبت سفارش آزمایشی</button></section>
+<section id="checkoutResult" class="card hidden"><h1>شبیه‌ساز پرداخت</h1><p class="notice">درگاه آزمایشی است؛ هیچ پولی منتقل نمی‌شود.</p><button id="paySuccess">پرداخت موفق</button> <button id="payFail">پرداخت ناموفق</button><p id="paymentStatus"></p></section>
+</main>
+<footer>نسخه نمایشی GitHub Pages — پروژه دانشگاهی فروشگاه کتاب دیجیتال</footer>
+<script>
+const books=[
+['شازده کوچولو','آنتوان دو سنت اگزوپری','داستان',85000,'سفری شاعرانه درباره دوستی و زندگی'],['بوف کور','صادق هدایت','ادبیات',95000,'روایتی از ادبیات معاصر ایران'],['سووشون','سیمین دانشور','ادبیات',120000,'روایتی از زندگی و تاریخ ایران'],['عادت‌های اتمی','جیمز کلیر','روان‌شناسی',150000,'تغییر عادت‌های روزمره'],['انسان در جستجوی معنا','ویکتور فرانکل','روان‌شناسی',110000,'جستجوی معنا در زندگی'],['قلعه حیوانات','جورج اورول','داستان',90000,'داستانی تمثیلی درباره قدرت'],['ملت عشق','الیف شافاک','داستان',140000,'روایتی درباره عشق و عرفان'],['هنر شفاف اندیشیدن','رولف دوبلی','روان‌شناسی',130000,'آشنایی با خطاهای شناختی'],['پایتون مقدماتی','گروه آموزشی نمونه','آموزشی',100000,'آموزش مفاهیم پایه برنامه‌نویسی']
+];
+let cart=[];
+function money(n){return n.toLocaleString('fa-IR')+' تومان'}
+function render(list=books){const el=document.getElementById('books');el.innerHTML=list.map((b,i)=>{const realIndex=books.indexOf(b);return `<article class="card"><div class="cover">${b[0]}</div><h3>${b[0]}</h3><p>${b[1]} • ${b[2]}</p><p>${b[4]}</p><strong>${money(b[3])}</strong><br><button onclick="add(${realIndex})">افزودن به سبد</button></article>`}).join('')||'<p>کتابی یافت نشد.</p>'}
+function add(i){if(!cart.includes(i))cart.push(i);updateCart()}
+function remove(i){cart=cart.filter(x=>x!==i);updateCart()}
+function updateCart(){document.getElementById('cartCount').textContent=cart.length;document.getElementById('cartItems').innerHTML=cart.length?cart.map(i=>`<div class="cart-row"><span>${books[i][0]} — ${money(books[i][3])}</span><button onclick="remove(${i})">حذف</button></div>`).join(''):'<p>سبد خالی است.</p>';document.getElementById('cartTotal').textContent='مجموع: '+money(cart.reduce((n,i)=>n+books[i][3],0));document.getElementById('cart').classList.toggle('hidden',cart.length===0)}
+document.getElementById('searchForm').onsubmit=e=>{e.preventDefault();const q=document.getElementById('query').value.trim();const cat=document.getElementById('category').value;render(books.filter(b=>(b[0].includes(q)||b[1].includes(q))&&(!cat||b[2]===cat)))};
+document.getElementById('checkout').onclick=()=>{document.getElementById('checkoutResult').classList.remove('hidden');location.hash='checkoutResult'};
+document.getElementById('paySuccess').onclick=()=>{document.getElementById('paymentStatus').textContent='پرداخت موفق؛ سفارش تأیید شد.';cart=[];updateCart()};
+document.getElementById('payFail').onclick=()=>{document.getElementById('paymentStatus').textContent='پرداخت ناموفق؛ می‌توانید دوباره تلاش کنید.'};
+render();
+</script>
+</body>
+</html>
